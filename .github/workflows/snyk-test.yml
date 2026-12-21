@@ -11,11 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Snyk CLI
-        uses: snyk/actions/setup@master
+      - uses: snyk/actions/setup@master
 
-      # 1. Existing SARIF upload
+      # 1. Snyk Code (existing SARIF file)
       - name: Upload Snyk Code SARIF
+        if: always() && hashFiles('sarif.json') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: sarif.json
@@ -29,6 +29,7 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Upload Snyk Open Source SARIF
+        if: always() && hashFiles('snyk-oss.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: snyk-oss.sarif
@@ -45,6 +46,7 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Upload Snyk Container SARIF
+        if: always() && hashFiles('snyk-container.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: snyk-container.sarif
