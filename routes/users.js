@@ -23,6 +23,25 @@ router.get('/', async (req, res, next) => {
 
 })
 
+// DEMO ONLY: intentionally vulnerable to SQL Injection
+// Example: /users/search?name=Liran
+// Injection: /users/search?name=' OR '1'='1
+router.get('/search', async (req, res, next) => {
+  try {
+    const mysqlConnection = typeorm.getConnection('mysql')
+    const name = req.query.name || ''
+
+    // User input is concatenated directly into the SQL string
+    const query = "SELECT id, name, address, role FROM Users WHERE name = '" + name + "'"
+    console.log('Running query: ', query)
+
+    const results = await mysqlConnection.query(query)
+    return res.json(results)
+  } catch (err) {
+    next(err)
+  }
+})
+
 router.post('/', async (req, res, next) => {
   try {
     const mongoConnection = typeorm.getConnection('mysql')
