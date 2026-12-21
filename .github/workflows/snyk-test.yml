@@ -1,4 +1,4 @@
-name: "snyk code manual test"
+name: "snyk test"
 on: [push, pull_request]
 
 jobs:
