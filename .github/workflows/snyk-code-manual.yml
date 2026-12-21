@@ -6,11 +6,46 @@ jobs:
     name: sarif testing action
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v3
-      - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@v2
+      - uses: actions/checkout@v4
+
+      - name: Setup Snyk CLI
+        uses: snyk/actions/setup@master
+
+      # 1. Existing SARIF upload
+      - name: Upload Snyk Code SARIF
+        uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: sarif.json
-          # sarif_file: example111.json
+          category: snyk-code
+
+      # 2. Snyk Open Source (SCA)
+      - name: Snyk Open Source Test
+        run: snyk test --sarif-file-output=snyk-oss.sarif
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      - name: Upload Snyk Open Source SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: snyk-oss.sarif
+          category: snyk-oss
+
+      # 3. Snyk Container
+      - name: Build Docker image
+        run: docker build -t nodejs-goof:latest .
+
+      - name: Snyk Container Test
+        run: snyk container test nodejs-goof:latest --file=Dockerfile --sarif-file-output=snyk-container.sarif
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      - name: Upload Snyk Container SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: snyk-container.sarif
+          category: snyk-container
